@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>سند قبض — مكتب المضحي للخدمات</title>
+<style>
+  :root{--dark:#1C2733;--navy:#15406B;--ink:#1B2733;--gray:#7A8794;--line:#D9E0E8;--row:#F2F5F9;--gold:#C9A227;--note:#FFF7E0;--notetx:#7A5C00;--blue:#2E86C1}
+  *{box-sizing:border-box}
+  body{margin:0;background:#EEF1F6;font-family:Tahoma,"Segoe UI",system-ui,-apple-system,"Geeza Pro",sans-serif;color:var(--ink);padding:16px}
+  .card{max-width:560px;margin:0 auto;background:#fff;border-radius:14px;box-shadow:0 4px 18px rgba(20,40,70,.10);overflow:hidden}
+  h1{margin:0;padding:22px 16px 14px;text-align:center;color:var(--navy);font-size:24px}
+  .bar{background:var(--dark);color:#fff;text-align:center;font-weight:bold;padding:9px;font-size:15px}
+  .rows{padding:6px 18px 2px}
+  .r{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .r:last-child{border-bottom:none}
+  .k{color:var(--navy);font-weight:bold;font-size:14px;white-space:nowrap}
+  .v{font-size:15px;text-align:left;word-break:break-word}
+  .ltr{direction:ltr;unicode-bidi:isolate}
+  .total{margin:10px 18px 4px;border:1px solid var(--line);border-radius:10px;overflow:hidden;text-align:center}
+  .total .h{background:var(--dark);color:#fff;font-weight:bold;padding:7px;font-size:14px}
+  .total .a{background:var(--row);padding:14px;font-size:28px;font-weight:bold;color:var(--navy);display:flex;justify-content:center;align-items:center;gap:8px;direction:ltr}
+  .riyal{height:.8em;width:auto;fill:currentColor}
+  .code{margin:14px 18px;padding:12px;border-radius:10px;background:var(--note);border:1px solid var(--gold);text-align:center}
+  .code b{display:block;font-size:22px;letter-spacing:2px;color:var(--navy);direction:ltr;margin-top:4px}
+  .code small{color:var(--notetx);font-size:12px}
+  .thanks{text-align:center;color:var(--blue);font-weight:bold;margin:14px 0 4px}
+  .muted{text-align:center;color:var(--gray);font-size:12px;margin:0 16px 14px}
+  .foot{background:var(--dark);color:#fff;text-align:center;font-size:12px;padding:10px;line-height:1.8}
+  .err{max-width:560px;margin:40px auto;text-align:center;color:var(--gray);background:#fff;border-radius:14px;padding:30px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function () {
+  var RIYAL = '<svg class="riyal" viewBox="0 0 1170 1633" aria-label="ريال سعودي"><path transform="translate(-39,1488) scale(1,-1)" d="M1209 980V689L959 637V522L1209 574V283L712 179V586L624 567V374Q624 362 620.5 345.0Q617 328 612 320L499 135Q485 113 464.0 97.5Q443 82 419 77L39 0V292L378 361V516L124 462V753L377 807V1488H624V858L712 877V1399H959V928ZM1209 189V-41L712 -145V84Z"/></svg>';
+  var app = document.getElementById('app');
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function fail() { app.innerHTML = '<div class="err">لا توجد بيانات سند في هذا الرابط.<br>امسح رمز QR الموجود على السند.</div>'; }
+  function render() {
+  try {
+    var h = location.hash.slice(1);
+    if (!h) return fail();
+    var b64 = h.replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4) b64 += '=';
+    var bin = atob(b64), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    var d = JSON.parse(new TextDecoder('utf-8').decode(bytes));
+    // [ver, number, greg(YYYY-MM-DD), hijri, payer, purpose, amount, method, code]
+    if (!Array.isArray(d) || d[0] !== 1) return fail();
+    var amt = Number(d[6]).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    var greg = String(d[2]).replace(/-/g, '/');
+    app.innerHTML =
+      '<div class="card">' +
+      '<h1>مكتب المضحي للخدمات</h1>' +
+      '<div class="bar">سند قبض &nbsp;-&nbsp; <span class="ltr">Receipt Voucher</span></div>' +
+      '<div class="rows">' +
+        '<div class="r"><span class="k">رقم السند</span><span class="v ltr">' + esc(d[1]) + '</span></div>' +
+        '<div class="r"><span class="k">التاريخ</span><span class="v"><span class="ltr">' + esc(greg) + '</span> &nbsp;-&nbsp; <span class="ltr">' + esc(d[3]) + '</span> هـ</span></div>' +
+        '<div class="r"><span class="k">استلمنا من</span><span class="v">' + esc(d[4]) + '</span></div>' +
+        '<div class="r"><span class="k">البيان</span><span class="v">' + esc(d[5]) + '</span></div>' +
+        '<div class="r"><span class="k">طريقة الدفع</span><span class="v">' + esc(d[7]) + '</span></div>' +
+      '</div>' +
+      '<div class="total"><div class="h">الإجمالي / <span class="ltr">Total</span></div><div class="a">' + RIYAL + '<span>' + esc(amt) + '</span></div></div>' +
+      '<div class="code"><small>رمز التحقق</small><b>' + esc(d[8]) + '</b><small>للتأكد من صحة السند يُطابَق هذا الرمز لدى المكتب</small></div>' +
+      '<div class="thanks">شكرا لتعاملكم معنا</div>' +
+      '<div class="muted">هذا السند إثبات استلام مبلغ ولا يعد فاتورة ضريبية.</div>' +
+      '<div class="foot">السجل التجاري 7024146909 &nbsp;•&nbsp; هاتف <span class="ltr">0558232922</span><br>سكاكا - الجوف 72345 &nbsp;•&nbsp; حي الربوة - مقابل كتابة العدل</div>' +
+      '</div>';
+    document.title = 'سند قبض ' + d[1];
+  } catch (e) { fail(); }
+  }
+  render();
+  window.addEventListener('hashchange', render);
+})();
+</script>
+</body>
+</html>
